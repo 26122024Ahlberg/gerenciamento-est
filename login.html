@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="login-page">
+    <aside class="login-lateral">
+      <div class="marca">
+        <div class="marca-logo"><i data-icon="logo" data-size="22"></i></div>
+        <div>
+          <div class="marca-nome">Vértice<span>ERP</span></div>
+          <div class="marca-sub">Gestão empresarial</div>
+        </div>
+      </div>
+
+      <div class="anim d1">
+        <h2>Controle total do seu <span>negócio</span> em um só lugar.</h2>
+        <p>Estoque, vendas, compras, notas fiscais e fluxo de caixa integrados.</p>
+        <div class="recursos">
+          <div class="recurso">
+            <div class="recurso-icone"><i data-icon="package"></i></div>
+            <div><strong>Estoque em tempo real</strong><small>Alertas de estoque mínimo e movimentações</small></div>
+          </div>
+          <div class="recurso">
+            <div class="recurso-icone"><i data-icon="chart"></i></div>
+            <div><strong>Indicadores e relatórios</strong><small>Decisões baseadas em dados</small></div>
+          </div>
+          <div class="recurso">
+            <div class="recurso-icone"><i data-icon="shield-check"></i></div>
+            <div><strong>Acesso por perfil</strong><small>Permissões separadas para cada função</small></div>
+          </div>
+        </div>
+      </div>
+
+      <small style="color: var(--texto-2)">© 2026 Vértice ERP</small>
+    </aside>
+
+    <main class="login-principal">
+      <div class="login-caixa anim">
+        <a href="index.html" class="btn btn-fantasma"><i data-icon="arrow-left" data-size="18"></i> Voltar à seleção de perfil</a>
+
+        <div class="perfil-badge"><span class="ic" id="badge-icone"></span><span id="badge-texto"></span></div>
+        <h1>Acesse sua conta</h1>
+        <p id="subtitulo">Informe suas credenciais para continuar.</p>
+
+        <div class="alerta-erro" id="alerta" role="alert">
+          <i data-icon="alert-circle" data-size="18"></i><span id="alerta-texto"></span>
+        </div>
+
+        <form id="form-login" novalidate>
+          <div class="campo" id="campo-identificador">
+            <label for="identificador">E-mail ou usuário</label>
+            <div class="input-wrap">
+              <i data-icon="mail" data-size="18"></i>
+              <input type="text" id="identificador" name="identificador" placeholder="seu@email.com ou usuário" autocomplete="username" autofocus>
+            </div>
+            <div class="erro-campo"><i data-icon="alert-circle" data-size="14"></i><span>Informe seu e-mail ou usuário.</span></div>
+          </div>
+
+          <div class="campo" id="campo-senha">
+            <label for="senha">Senha</label>
+            <div class="input-wrap">
+              <i data-icon="lock" data-size="18"></i>
+              <input type="password" id="senha" name="senha" placeholder="Digite sua senha" autocomplete="current-password">
+              <button type="button" class="btn-olho" id="btn-olho" aria-label="Mostrar senha" aria-pressed="false">
+                <i data-icon="eye" data-size="18"></i>
+              </button>
+            </div>
+            <div class="erro-campo"><i data-icon="alert-circle" data-size="14"></i><span>Informe sua senha.</span></div>
+          </div>
+
+          <div class="linha-opcoes">
+            <label class="check">
+              <input type="checkbox" id="lembrar">
+              <span class="caixa"><i data-icon="check" data-size="14"></i></span>
+              Lembrar acesso
+            </label>
+            <a href="#" class="link" id="link-esqueci">Esqueci a senha</a>
+          </div>
+
+          <button type="submit" class="btn btn-primario btn-bloco" id="btn-entrar">
+            <span>Entrar</span> <i data-icon="log-in" data-size="18"></i>
+          </button>
+        </form>
+
+        <div class="demo-box">
+          <div class="demo-box-topo"><i data-icon="info" data-size="14"></i> Contas de demonstração (clique para preencher)</div>
+          <div id="demo-contas"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/contas-demo.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/pages/login.js"></script>
+</body>
+</html>

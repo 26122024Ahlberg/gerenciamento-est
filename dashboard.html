@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Dashboard</title>
+  <!-- Bloqueia a página antes de renderizar se não houver sessão -->
+  <script>
+    (function () {
+      try {
+        var s = sessionStorage.getItem('vertice.sessao') || localStorage.getItem('vertice.sessao');
+        if (!s) location.replace('index.html');
+      } catch (e) { location.replace('index.html'); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="conteudo">
+      <header class="topbar"></header>
+
+      <main class="pagina">
+        <section class="pagina-topo anim">
+          <div>
+            <h1 id="saudacao"></h1>
+            <p id="data-hoje"></p>
+          </div>
+          <div class="acoes" id="acoes-topo"></div>
+        </section>
+
+        <section class="kpis" id="kpis"></section>
+
+        <section class="grade-2">
+          <article class="card anim d2">
+            <div class="card-cabecalho">
+              <div><h3>Desempenho de vendas</h3><p>Faturamento mensal (R$ mil)</p></div>
+              <span class="chip">Últimos 7 meses</span>
+            </div>
+            <div class="grafico" id="grafico"></div>
+          </article>
+
+          <article class="card anim d3">
+            <div class="card-cabecalho">
+              <div><h3>Alertas de estoque</h3><p>Itens no mínimo ou abaixo dele</p></div>
+              <button type="button" class="btn btn-fantasma link" data-modulo="produtos" data-params="status=alerta">Ver todos</button>
+            </div>
+            <div class="lista-baixo" id="lista-baixo"></div>
+          </article>
+        </section>
+
+        <section class="grade-2">
+          <article class="card anim d3">
+            <div class="card-cabecalho">
+              <div><h3>Últimas movimentações</h3><p>Entradas e saídas recentes do estoque</p></div>
+              <button type="button" class="btn btn-fantasma link" data-modulo="movimentacoes">Ver todas</button>
+            </div>
+            <div class="tabela-wrap">
+              <table>
+                <thead><tr><th>Tipo</th><th>Produto</th><th>Qtd.</th><th>Responsável</th><th>Data</th></tr></thead>
+                <tbody id="tabela-mov"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card anim d4">
+            <div class="card-cabecalho">
+              <div><h3>Acesso rápido</h3><p>Atalhos do seu perfil</p></div>
+            </div>
+            <div class="acesso-rapido" id="atalhos"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/contas-demo.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/data/menus.js"></script>
+  <script src="js/data/produtos-seed.js"></script>
+  <script src="js/services/produto-service.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/data/dashboard-mock.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+</body>
+</html>

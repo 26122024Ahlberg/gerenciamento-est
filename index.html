@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Selecione seu perfil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="bg-grid"></div>
+
+  <main class="perfil-page">
+    <header class="perfil-topo anim">
+      <div class="marca">
+        <div class="marca-logo"><i data-icon="logo" data-size="22"></i></div>
+        <div>
+          <div class="marca-nome">Vértice<span>ERP</span></div>
+          <div class="marca-sub">Gestão empresarial</div>
+        </div>
+      </div>
+      <div><span class="selo">Ambiente seguro</span></div>
+      <h1>Bem-vindo ao seu<br><span class="grad-texto">painel de gestão</span></h1>
+      <p>Selecione seu perfil de acesso para continuar.</p>
+    </header>
+
+    <section class="perfil-grid" aria-label="Perfis de acesso">
+      <article class="perfil-card anim d1">
+        <div class="perfil-icone"><i data-icon="crown" data-size="28"></i></div>
+        <span class="perfil-tag">Administrador</span>
+        <h2>Gerente</h2>
+        <p>Acesso administrativo completo ao sistema e à gestão da empresa.</p>
+        <ul class="perfil-lista">
+          <li><i data-icon="check" data-size="16"></i>Relatórios e fluxo de caixa</li>
+          <li><i data-icon="check" data-size="16"></i>Compras, fornecedores e notas</li>
+          <li><i data-icon="check" data-size="16"></i>Usuários e permissões</li>
+        </ul>
+        <a href="login.html?perfil=gerente" class="btn btn-primario btn-bloco">
+          Entrar como Gerente <i data-icon="arrow-right" data-size="18"></i>
+        </a>
+      </article>
+
+      <article class="perfil-card anim d2">
+        <div class="perfil-icone alt"><i data-icon="briefcase" data-size="28"></i></div>
+        <span class="perfil-tag">Funcionário</span>
+        <h2>Usuário</h2>
+        <p>Acesso às funcionalidades operacionais do dia a dia.</p>
+        <ul class="perfil-lista">
+          <li><i data-icon="check" data-size="16"></i>Consulta de produtos e estoque</li>
+          <li><i data-icon="check" data-size="16"></i>Registro de vendas e movimentações</li>
+          <li><i data-icon="check" data-size="16"></i>Emissão de notas fiscais</li>
+        </ul>
+        <a href="login.html?perfil=usuario" class="btn btn-primario btn-bloco">
+          Entrar como Usuário <i data-icon="arrow-right" data-size="18"></i>
+        </a>
+      </article>
+    </section>
+
+    <div class="perfil-cadastro anim d3">
+      <span>Ainda não tem uma conta?</span>
+      <button type="button" class="btn btn-contorno" id="btn-cadastro">
+        <i data-icon="user-plus" data-size="18"></i> Solicitar cadastro
+      </button>
+    </div>
+
+    <footer class="rodape anim d4">© 2026 Vértice ERP · Projeto acadêmico</footer>
+  </main>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/perfil.js"></script>
+</body>
+</html>

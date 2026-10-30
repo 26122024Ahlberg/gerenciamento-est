@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Produtos</title>
+  <!-- Bloqueia a página antes de renderizar se não houver sessão -->
+  <script>
+    (function () {
+      try {
+        var s = sessionStorage.getItem('vertice.sessao') || localStorage.getItem('vertice.sessao');
+        if (!s) location.replace('index.html');
+      } catch (e) { location.replace('index.html'); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="conteudo">
+      <header class="topbar"></header>
+
+      <main class="pagina">
+        <section class="pagina-topo anim">
+          <div>
+            <h1 id="titulo">Produtos</h1>
+            <p id="subtitulo">Cadastro e controle dos produtos em estoque.</p>
+          </div>
+          <div class="acoes" id="acoes-topo"></div>
+        </section>
+
+        <div class="banner-alerta anim d1" id="banner-alerta" hidden></div>
+
+        <section class="mini-kpis anim d1" id="mini-kpis"></section>
+
+        <section class="card anim d2">
+          <div class="filtros">
+            <div class="busca filtro-busca">
+              <i data-icon="search" data-size="18"></i>
+              <input type="search" id="filtro-busca" placeholder="Pesquisar por nome, código, categoria ou fornecedor..." aria-label="Pesquisar produtos">
+            </div>
+            <select id="filtro-categoria" class="select" aria-label="Filtrar por categoria">
+              <option value="">Todas as categorias</option>
+            </select>
+            <div class="segmentos" id="filtro-status" role="group" aria-label="Filtrar por situação">
+              <button type="button" data-status="todos" class="ativo">Todos</button>
+              <button type="button" data-status="ok">Normal</button>
+              <button type="button" data-status="alerta">Em alerta</button>
+              <button type="button" data-status="zerado">Sem estoque</button>
+            </div>
+          </div>
+          <p class="contagem" id="contagem" aria-live="polite"></p>
+
+          <div class="tabela-wrap">
+            <table class="tabela-produtos">
+              <thead>
+                <tr><th>Código</th><th>Produto</th><th>Estoque</th><th>Preço de venda</th><th>Situação</th><th class="col-acoes">Ações</th></tr>
+              </thead>
+              <tbody id="tabela"></tbody>
+            </table>
+          </div>
+          <div class="vazio" id="vazio" hidden>
+            <i data-icon="package" data-size="36"></i>
+            <h3>Nenhum produto encontrado</h3>
+            <p>Ajuste a pesquisa ou os filtros.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: cadastrar / editar / visualizar -->
+  <div class="modal-fundo" id="modal-produto" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="modal-cabecalho">
+        <div>
+          <h2 id="modal-titulo">Novo produto</h2>
+          <p id="modal-sub">Preencha os dados do produto.</p>
+        </div>
+        <button type="button" class="btn-icone" data-fechar aria-label="Fechar"><i data-icon="x" data-size="18"></i></button>
+      </div>
+
+      <form id="form-produto" novalidate>
+        <div class="alerta-erro" id="form-alerta" role="alert"><i data-icon="alert-circle" data-size="18"></i><span></span></div>
+        <div class="form-grid">
+          <div class="campo"><label for="f-codigo">Código *</label><input class="input" id="f-codigo" name="codigo" maxlength="20" placeholder="Ex.: PER-010"><small class="erro-msg"></small></div>
+          <div class="campo span-2"><label for="f-nome">Nome do produto *</label><input class="input" id="f-nome" name="nome" maxlength="80" placeholder="Ex.: Teclado sem fio"><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-categoria">Categoria *</label><select class="input select" id="f-categoria" name="categoria"></select><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-unidade">Unidade *</label><select class="input select" id="f-unidade" name="unidade"></select><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-fornecedor">Fornecedor</label><input class="input" id="f-fornecedor" name="fornecedor" maxlength="60" placeholder="Opcional"><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-precoCusto">Preço de custo (R$) *</label><input class="input" id="f-precoCusto" name="precoCusto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-precoVenda">Preço de venda (R$) *</label><input class="input" id="f-precoVenda" name="precoVenda" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><small class="erro-msg"></small></div>
+          <div class="campo"><label>Margem</label><div class="input input-info" id="f-margem">—</div></div>
+          <div class="campo"><label for="f-quantidade">Quantidade em estoque *</label><input class="input" id="f-quantidade" name="quantidade" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-estoqueMinimo">Estoque mínimo *</label><input class="input" id="f-estoqueMinimo" name="estoqueMinimo" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><small class="erro-msg"></small></div>
+          <div class="campo"><label>Situação</label><div class="input input-info" id="f-situacao">—</div></div>
+          <div class="campo span-3"><label for="f-descricao">Descrição</label><textarea class="input" id="f-descricao" name="descricao" rows="2" maxlength="200" placeholder="Opcional"></textarea></div>
+        </div>
+        <div class="modal-rodape">
+          <small class="muted" id="modal-info"></small>
+          <div class="modal-botoes">
+            <button type="button" class="btn btn-contorno" data-fechar>Cancelar</button>
+            <button type="submit" class="btn btn-primario" id="btn-salvar"><i data-icon="check" data-size="18"></i> Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: confirmar exclusão -->
+  <div class="modal-fundo" id="modal-excluir" hidden>
+    <div class="modal modal-pequeno" role="alertdialog" aria-modal="true" aria-labelledby="excluir-titulo">
+      <div class="excluir-icone"><i data-icon="trash" data-size="26"></i></div>
+      <h2 id="excluir-titulo">Excluir produto?</h2>
+      <p id="excluir-texto"></p>
+      <div class="modal-botoes">
+        <button type="button" class="btn btn-contorno" data-fechar>Cancelar</button>
+        <button type="button" class="btn btn-perigo" id="btn-confirmar-excluir"><i data-icon="trash" data-size="18"></i> Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/contas-demo.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/data/menus.js"></script>
+  <script src="js/data/produtos-seed.js"></script>
+  <script src="js/services/produto-service.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/produtos.js"></script>
+</body>
+</html>
