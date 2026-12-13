@@ -15,6 +15,11 @@
     const perfil = sessao.perfil; // vem da conta autenticada
     const ehGerente = perfil === 'gerente';
     const menu = window.MENUS[perfil];
+    // Página fora do menu do perfil (ex.: funcionário abrindo compras.html): volta ao dashboard.
+    if (!menu.some((m) => m.id === moduloAtivo)) {
+      location.replace('dashboard.html');
+      return null;
+    }
     const iniciais = sessao.nome.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
     // ---------- Menu lateral ----------
@@ -23,7 +28,7 @@
         <div class="marca-logo">${Icons.svg('logo', 22)}</div>
         <div>
           <div class="marca-nome">Vértice<span>ERP</span></div>
-          <div class="marca-sub">${ehGerente ? 'Painel do Gerente' : 'Painel do Usuário'}</div>
+          <div class="marca-sub">${ehGerente ? 'Painel do Gerente' : 'Painel do Funcionário'}</div>
         </div>
       </div>
       <div class="menu-titulo">Menu</div>
@@ -93,8 +98,13 @@
       location.href = 'produtos.html' + (q ? '?busca=' + encodeURIComponent(q) : '');
     });
 
-    document.getElementById('btn-notificacoes').addEventListener('click', () => {
-      const alertas = ProdutoService.alertas();
+    document.getElementById('btn-notificacoes').addEventListener('click', async () => {
+      let alertas;
+      try {
+        alertas = await ProdutoService.alertas();
+      } catch (erro) {
+        return UI.toast(erro.message, 'alert-circle', 'erro');
+      }
       if (!alertas.length) return UI.toast('Nenhum alerta de estoque no momento.', 'check', 'sucesso');
       const zerados = alertas.filter((p) => ProdutoService.status(p) === 'zerado').length;
       UI.toast(
@@ -104,13 +114,24 @@
       );
     });
 
-    document.getElementById('btn-sair').addEventListener('click', () => {
-      AuthService.logout();
+    document.getElementById('btn-sair').addEventListener('click', async () => {
+      await AuthService.logout(); // encerra a sessão no servidor
       location.replace('index.html');
     });
 
-    function atualizarNotificacoes() {
-      const n = ProdutoService.alertas().length;
+    // Confirma a sessão no servidor (conta desativada ou perfil alterado pelo gerente).
+    AuthService.verificar().then((s) => {
+      if (!s) location.replace('index.html');
+      else if (s.perfil !== perfil || s.nome !== sessao.nome || s.cargo !== sessao.cargo) location.reload();
+    });
+
+    async function atualizarNotificacoes() {
+      let n;
+      try {
+        n = (await ProdutoService.alertas()).length;
+      } catch {
+        return; // servidor indisponível: a própria página mostra o erro
+      }
       document.getElementById('ponto-notif').hidden = n === 0;
       const badge = document.getElementById('menu-badge-produtos');
       if (badge) {
@@ -121,12 +142,11 @@
     }
     atualizarNotificacoes();
     window.addEventListener(ProdutoService.EVENTO, atualizarNotificacoes);
-    // Atualiza se os produtos mudarem em outra aba
+    // Ao voltar para a aba, busca de novo no banco (pode ter mudado em outra aba)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') window.dispatchEvent(new CustomEvent(ProdutoService.EVENTO));
+    });
     window.addEventListener('storage', (e) => {
-      if (e.key === ProdutoService.CHAVE) {
-        atualizarNotificacoes();
-        window.dispatchEvent(new CustomEvent(ProdutoService.EVENTO));
-      }
       if (e.key === 'vertice.sessao' && !AuthService.obterSessao()) location.replace('index.html');
     });
 

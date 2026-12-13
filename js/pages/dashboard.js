@@ -3,7 +3,6 @@
   if (!ctx) return;
 
   const { sessao, ehGerente, menu } = ctx;
-  const dados = window.DASHBOARD_MOCK;
   const $ = (id) => document.getElementById(id);
   const { escapar, moeda, numero } = UI;
 
@@ -22,35 +21,35 @@
       ]
     : [
         { id: 'produtos', rotulo: 'Consultar estoque', icone: 'search', classe: 'btn-contorno' },
-        { id: 'vendas', rotulo: 'Nova venda', icone: 'plus', classe: 'btn-primario' },
+        { id: 'vendas', rotulo: 'Nova venda', icone: 'plus', classe: 'btn-primario', params: 'novo=1' },
       ];
   $('acoes-topo').innerHTML = acoes
     .map((a) => `<button type="button" class="btn ${a.classe}" data-modulo="${a.id}"${a.params ? ` data-params="${a.params}"` : ''}>${Icons.svg(a.icone, 18)} ${a.rotulo}</button>`)
     .join('');
 
-  // ---------- Indicadores (estoque calculado a partir dos produtos) ----------
-  function renderKpis(animar) {
-    const r = ProdutoService.resumo();
+  // ---------- Indicadores (calculados no banco via /api/dashboard) ----------
+  function renderKpis(d, animar) {
+    const r = d.estoque;
     const alertas = r.baixo + r.zerado;
+    const vm = d.vendasMes;
     const kpis = [
-      { rotulo: 'Produtos em estoque', valor: numero(r.unidades), icone: 'package', detalhe: `${r.skus} produtos cadastrados`, ao_vivo: true, params: '' },
-      { rotulo: 'Vendas do mês', valor: dados.vendasMes.valor, icone: 'cart', detalhe: dados.vendasMes.detalhe, variacao: dados.vendasMes.variacao },
+      { rotulo: 'Produtos em estoque', valor: numero(r.unidades), icone: 'package', detalhe: `${r.skus} produtos cadastrados`, params: '' },
+      { rotulo: 'Vendas do mês', valor: moeda(vm.total), icone: 'cart', detalhe: `${numero(vm.pedidos)} pedido(s)`, variacao: vm.variacao },
       {
-        rotulo: 'Estoque baixo', valor: numero(alertas), icone: 'alert', ao_vivo: true, alerta: alertas > 0, params: 'status=alerta',
+        rotulo: 'Estoque baixo', valor: numero(alertas), icone: 'alert', alerta: alertas > 0, params: 'status=alerta',
         detalhe: alertas ? `${r.zerado} sem estoque · ${r.baixo} abaixo do mínimo` : 'Tudo dentro do mínimo',
       },
       ehGerente
-        ? { rotulo: 'Valor em estoque', valor: moeda(r.valorCusto), icone: 'wallet', detalhe: `${moeda(r.valorVenda)} a preço de venda`, ao_vivo: true, params: '' }
-        : { rotulo: 'Notas emitidas', valor: dados.notasMes.valor, icone: 'file-text', detalhe: dados.notasMes.detalhe, variacao: dados.notasMes.variacao },
+        ? { rotulo: 'Valor em estoque', valor: moeda(r.valorCusto), icone: 'wallet', detalhe: `${moeda(r.valorVenda)} a preço de venda`, params: '' }
+        : { rotulo: 'Movimentações hoje', valor: numero(d.movimentacoesHoje), icone: 'arrow-left-right', detalhe: 'Entradas e saídas de estoque' },
     ];
 
     $('kpis').innerHTML = kpis
       .map((k, i) => {
-        let selo = '';
-        if (k.ao_vivo) selo = `<span class="variacao vivo">● ao vivo</span>`;
-        else {
+        let selo = `<span class="variacao vivo">● ao vivo</span>`;
+        if (typeof k.variacao === 'number') {
           const pos = k.variacao >= 0;
-          selo = `<span class="variacao ${pos ? 'pos' : 'neg'}">${Icons.svg(pos ? 'trending-up' : 'trending-down', 14)} ${pos ? '+' : ''}${k.variacao}%</span>`;
+          selo = `<span class="variacao ${pos ? 'pos' : 'neg'}">${Icons.svg(pos ? 'trending-up' : 'trending-down', 14)} ${pos ? '+' : ''}${String(k.variacao).replace('.', ',')}%</span>`;
         }
         const clicavel = k.params !== undefined;
         return `
@@ -62,15 +61,14 @@
           </div>
           <div class="kpi-rotulo">${k.rotulo}</div>
           <div class="kpi-valor">${k.valor}</div>
-          <div class="kpi-detalhe">${k.detalhe}</div>
+          <div class="kpi-detalhe">${escapar(k.detalhe)}</div>
         </article>`;
       })
       .join('');
   }
 
   // ---------- Alertas de estoque ----------
-  function renderAlertas() {
-    const lista = ProdutoService.alertas().slice(0, 5);
+  function renderAlertas(lista) {
     if (!lista.length) {
       $('lista-baixo').innerHTML = `<div class="vazio pequeno">${Icons.svg('check', 28)}<p>Nenhum produto abaixo do estoque mínimo.</p></div>`;
       return;
@@ -94,32 +92,70 @@
     );
   }
 
-  // ---------- Gráfico de vendas (fictício até o módulo de Vendas) ----------
-  const max = Math.max(...dados.vendasMensais.map((v) => v.valor));
-  $('grafico').innerHTML = dados.vendasMensais
-    .map(
-      (v) => `
+  // ---------- Gráfico de vendas (vendas concluídas por mês) ----------
+  function renderGrafico(meses) {
+    const max = Math.max(0, ...meses.map((v) => v.valor));
+    const mil = (v) => (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    $('grafico').innerHTML = meses
+      .map(
+        (v) => `
       <div class="barra-col">
-        <div class="barra-trilho"><div class="barra" data-altura="${(v.valor / max) * 100}"><span>R$ ${v.valor}k</span></div></div>
+        <div class="barra-trilho"><div class="barra" data-altura="${max ? (v.valor / max) * 100 : 0}"><span>R$ ${mil(v.valor)}k</span></div></div>
         <small>${v.mes}</small>
       </div>`
-    )
-    .join('');
+      )
+      .join('');
+    requestAnimationFrame(() =>
+      setTimeout(() => document.querySelectorAll('.barra').forEach((b) => (b.style.height = b.dataset.altura + '%')), 150)
+    );
+  }
 
-  // ---------- Movimentações (fictício até o módulo de Movimentações) ----------
-  $('tabela-mov').innerHTML = dados.movimentacoes
-    .map((m) => {
-      const entrada = m.tipo === 'entrada';
-      return `
-      <tr>
+  // ---------- Últimas movimentações de estoque ----------
+  function dataCurta(iso) {
+    const d = new Date(iso);
+    const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const hoje = new Date();
+    const ontem = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 1);
+    if (d.toDateString() === hoje.toDateString()) return `Hoje, ${hora}`;
+    if (d.toDateString() === ontem.toDateString()) return `Ontem, ${hora}`;
+    return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}, ${hora}`;
+  }
+
+  function renderMovimentacoes(lista) {
+    if (!lista.length) {
+      $('tabela-mov').innerHTML = `<tr><td colspan="5" class="muted">Nenhuma movimentação registrada.</td></tr>`;
+      return;
+    }
+    $('tabela-mov').innerHTML = lista
+      .map((m) => {
+        const entrada = m.tipo === 'entrada';
+        return `
+      <tr title="${escapar(m.motivo)}">
         <td><span class="tag ${m.tipo}">${Icons.svg(entrada ? 'arrow-down-left' : 'arrow-up-right', 14)} ${entrada ? 'Entrada' : 'Saída'}</span></td>
         <td>${escapar(m.produto)}</td>
-        <td>${m.qtd}</td>
+        <td>${numero(m.quantidade)}</td>
         <td class="muted">${escapar(m.responsavel)}</td>
-        <td class="muted">${m.data}</td>
+        <td class="muted">${dataCurta(m.data)}</td>
       </tr>`;
-    })
-    .join('');
+      })
+      .join('');
+  }
+
+  let primeiraCarga = true;
+  async function carregar() {
+    let d;
+    try {
+      d = await ProdutoService.dashboard();
+    } catch (erro) {
+      UI.toast(erro.message, 'alert-circle', 'erro');
+      return;
+    }
+    renderKpis(d, primeiraCarga);
+    renderAlertas(d.alertas);
+    renderMovimentacoes(d.movimentacoes);
+    if (primeiraCarga) renderGrafico(d.vendasMensais);
+    primeiraCarga = false;
+  }
 
   // ---------- Atalhos ----------
   $('atalhos').innerHTML = menu
@@ -128,21 +164,13 @@
     .map((i) => `<button type="button" class="atalho" data-modulo="${i.id}">${Icons.svg(i.icone, 22)}<span>${i.rotulo}</span></button>`)
     .join('');
 
-  renderKpis(true);
-  renderAlertas();
-
-  requestAnimationFrame(() =>
-    setTimeout(() => document.querySelectorAll('.barra').forEach((b) => (b.style.height = b.dataset.altura + '%')), 150)
-  );
+  carregar();
 
   // Acessibilidade: Enter nos KPIs clicáveis
   $('kpis').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('.kpi.clicavel')) e.target.click();
   });
 
-  // Recalcula quando os produtos mudarem (inclusive em outra aba)
-  window.addEventListener(ProdutoService.EVENTO, () => {
-    renderKpis(false);
-    renderAlertas();
-  });
+  // Busca os dados de novo quando os produtos mudarem ou a aba voltar a ficar visível
+  window.addEventListener(ProdutoService.EVENTO, carregar);
 })();

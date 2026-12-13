@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Fornecedores</title>
+  <!-- Bloqueia a página antes de renderizar se não houver sessão -->
+  <script>
+    (function () {
+      try {
+        var s = sessionStorage.getItem('vertice.sessao') || localStorage.getItem('vertice.sessao');
+        if (!s) location.replace('index.html');
+      } catch (e) { location.replace('index.html'); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-entidade="fornecedores">
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="conteudo">
+      <header class="topbar"></header>
+
+      <main class="pagina">
+        <section class="pagina-topo anim">
+          <div>
+            <h1 id="titulo">Fornecedores</h1>
+            <p id="subtitulo">Cadastro dos fornecedores usados nas compras e produtos.</p>
+          </div>
+          <div class="acoes" id="acoes-topo"></div>
+        </section>
+
+        <section class="mini-kpis anim d1" id="mini-kpis"></section>
+
+        <section class="card anim d2">
+          <div class="filtros">
+            <div class="busca filtro-busca">
+              <i data-icon="search" data-size="18"></i>
+              <input type="search" id="filtro-busca" placeholder="Pesquisar por razão social, CPF/CNPJ, telefone, e-mail ou endereço..." aria-label="Pesquisar">
+            </div>
+          </div>
+          <p class="contagem" id="contagem" aria-live="polite"></p>
+
+          <div class="tabela-wrap">
+            <table id="tabela-historico">
+              <thead><tr><th>Razão social / nome</th><th>CPF / CNPJ</th><th>Telefone</th><th>E-mail</th><th>Vínculos</th><th class="col-acoes">Ações</th></tr></thead>
+              <tbody id="tabela"></tbody>
+            </table>
+          </div>
+          <div class="vazio" id="vazio" hidden>
+            <i data-icon="building" data-size="36"></i>
+            <h3>Nenhum fornecedor encontrado</h3>
+            <p>Ajuste a pesquisa ou cadastre um fornecedor.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-cadastro" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="modal-cabecalho">
+        <div>
+          <h2 id="modal-titulo">Novo fornecedor</h2>
+          <p id="modal-sub">Preencha os dados do fornecedor.</p>
+        </div>
+        <button type="button" class="btn-icone" data-fechar aria-label="Fechar"><i data-icon="x" data-size="18"></i></button>
+      </div>
+      <form id="form-cadastro" novalidate>
+        <div class="alerta-erro" role="alert"><i data-icon="alert-circle" data-size="18"></i><span></span></div>
+        <div class="form-grid">
+          <div class="campo span-2"><label for="f-nome">Razão social / nome *</label><input class="input" id="f-nome" name="nome" maxlength="80" placeholder="Ex.: Distribuidora Exemplo Ltda"><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-documento">CPF / CNPJ *</label><input class="input" id="f-documento" name="documento" maxlength="18" inputmode="numeric" placeholder="000.000.000-00"><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-telefone">Telefone *</label><input class="input" id="f-telefone" name="telefone" maxlength="20" inputmode="tel" placeholder="(11) 99999-9999"><small class="erro-msg"></small></div>
+          <div class="campo span-2"><label for="f-email">E-mail</label><input class="input" id="f-email" name="email" type="email" maxlength="120" placeholder="Opcional"><small class="erro-msg"></small></div>
+          <div class="campo span-3"><label for="f-endereco">Endereço</label><input class="input" id="f-endereco" name="endereco" maxlength="200" placeholder="Rua, número, bairro, cidade - UF (opcional)"><small class="erro-msg"></small></div>
+        </div>
+        <div class="modal-rodape">
+          <small class="muted" id="modal-info">* Campos obrigatórios</small>
+          <div class="modal-botoes">
+            <button type="button" class="btn btn-contorno" data-fechar>Cancelar</button>
+            <button type="submit" class="btn btn-primario" id="btn-salvar"><i data-icon="check" data-size="18"></i> Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-excluir" hidden>
+    <div class="modal modal-pequeno" role="alertdialog" aria-modal="true" aria-labelledby="excluir-titulo">
+      <div class="excluir-icone"><i data-icon="trash" data-size="26"></i></div>
+      <h2 id="excluir-titulo">Excluir fornecedor?</h2>
+      <p id="excluir-texto"></p>
+      <div class="modal-botoes">
+        <button type="button" class="btn btn-contorno" data-fechar>Cancelar</button>
+        <button type="button" class="btn btn-perigo" id="btn-confirmar-excluir"><i data-icon="trash" data-size="18"></i> Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/contas-demo.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/data/menus.js"></script>
+  <script src="js/services/produto-service.js"></script>
+  <script src="js/services/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/pessoas.js"></script>
+</body>
+</html>

@@ -11,6 +11,11 @@
   --texto-2: #A8A0BD;
   --borda: #34234F;
 
+  /* Campos de formulário (texto digitado, placeholder, cursor) */
+  --campo-texto: #F5F3FF;
+  --campo-placeholder: #A8A0BD;
+  --campo-cursor: #C084FC;
+
   --verde: #34D399;
   --vermelho: #F87171;
   --amarelo: #FBBF24;
@@ -24,6 +29,8 @@
   --raio-sm: 10px;
   --trans: .25s cubic-bezier(.4, 0, .2, 1);
   --fonte: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Controles nativos (calendário, setas de número, lista do select, autofill, barras de rolagem) no tema escuro */
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,7 +44,43 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ---------- Campos de formulário: cores globais (todas as páginas, modais e filtros) ----------
+   select e textarea não herdam a cor do texto por padrão (ficavam pretos no fundo escuro). */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea {
+  color: var(--campo-texto);
+  -webkit-text-fill-color: var(--campo-texto); /* Safari */
+  caret-color: var(--campo-cursor);
+}
+input::placeholder, textarea::placeholder {
+  color: var(--campo-placeholder);
+  -webkit-text-fill-color: var(--campo-placeholder);
+  opacity: 1; /* Firefox reduz a opacidade do placeholder */
+}
+select option, select optgroup { background-color: var(--bg-card); color: var(--campo-texto); }
+select option:disabled { color: var(--campo-placeholder); }
+/* Campos desabilitados (modo "visualizar"): continuam legíveis; o Safari os deixaria cinza-escuro. */
+input:disabled, select:disabled, textarea:disabled {
+  color: var(--campo-texto); -webkit-text-fill-color: var(--campo-texto); opacity: .85;
+}
+/* Partes internas dos campos de data e do botão de limpar pesquisa */
+input::-webkit-datetime-edit, input::-webkit-datetime-edit-fields-wrapper { color: var(--campo-texto); }
+input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .75; }
+input::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+/* Preenchimento automático (Chrome/Safari): sem fundo claro nem texto preto.
+   --campo-fundo é definido por cada estilo de campo; o box-shadow interno cobre o fundo do autofill. */
+input:-webkit-autofill, input:-webkit-autofill:hover, textarea:-webkit-autofill, select:-webkit-autofill {
+  -webkit-text-fill-color: var(--campo-texto);
+  caret-color: var(--campo-cursor);
+  -webkit-box-shadow: 0 0 0 1000px var(--campo-fundo, var(--bg-card)) inset;
+  box-shadow: 0 0 0 1000px var(--campo-fundo, var(--bg-card)) inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--campo-fundo, var(--bg-card)) inset, 0 0 0 4px rgba(139, 61, 255, .18);
+  box-shadow: 0 0 0 1000px var(--campo-fundo, var(--bg-card)) inset, 0 0 0 4px rgba(139, 61, 255, .18);
+}
 button { cursor: pointer; background: none; border: none; }
 svg { flex-shrink: 0; }
 ::selection { background: rgba(139, 61, 255, .45); }
@@ -221,10 +264,11 @@ svg { flex-shrink: 0; }
 .input-wrap { position: relative; display: flex; align-items: center; }
 .input-wrap > svg { position: absolute; left: 14px; color: var(--texto-2); pointer-events: none; transition: var(--trans); }
 .input-wrap input {
+  --campo-fundo: var(--bg-card);
   width: 100%; height: 50px; padding: 0 46px 0 44px; border-radius: var(--raio-sm);
-  background: var(--bg-card); border: 1px solid var(--borda); outline: none; transition: var(--trans);
+  background: var(--campo-fundo); border: 1px solid var(--borda); outline: none; transition: var(--trans);
 }
-.input-wrap input::placeholder { color: #6E6687; }
+.input-wrap input::placeholder { color: var(--campo-placeholder); }
 .input-wrap input:hover { border-color: #4A3570; }
 .input-wrap input:focus { border-color: var(--roxo); box-shadow: 0 0 0 4px rgba(139, 61, 255, .18); }
 .input-wrap:focus-within > svg { color: var(--roxo-2); }
@@ -302,8 +346,9 @@ svg { flex-shrink: 0; }
 .busca { position: relative; flex: 1; max-width: 420px; }
 .busca svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--texto-2); }
 .busca input {
+  --campo-fundo: var(--bg-card);
   width: 100%; height: 42px; padding: 0 14px 0 42px; border-radius: var(--raio-sm);
-  background: var(--bg-card); border: 1px solid var(--borda); outline: none; transition: var(--trans); font-size: .9rem;
+  background: var(--campo-fundo); border: 1px solid var(--borda); outline: none; transition: var(--trans); font-size: .9rem;
 }
 .busca input:focus { border-color: var(--roxo); box-shadow: 0 0 0 4px rgba(139, 61, 255, .15); }
 .topbar-acoes { margin-left: auto; display: flex; align-items: center; gap: 12px; }
@@ -492,14 +537,14 @@ body.sem-rolagem { overflow: hidden; }
 .filtros { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .filtro-busca { flex: 1 1 280px; max-width: none; display: block !important; }
 .select {
-  height: 42px; padding: 0 36px 0 14px; border-radius: var(--raio-sm); background-color: var(--bg-card);
+  --campo-fundo: var(--bg-card);
+  height: 42px; padding: 0 36px 0 14px; border-radius: var(--raio-sm); background-color: var(--campo-fundo);
   border: 1px solid var(--borda); outline: none; cursor: pointer; font-size: .9rem; transition: var(--trans);
   appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A8A0BD' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
 }
 .select:focus { border-color: var(--roxo); box-shadow: 0 0 0 4px rgba(139, 61, 255, .15); }
-.select option { background: var(--bg-card); color: var(--texto); }
 .segmentos { display: inline-flex; padding: 4px; border-radius: var(--raio-sm); background: var(--bg); border: 1px solid var(--borda); flex-wrap: wrap; }
 .segmentos button { padding: 7px 14px; border-radius: 7px; font-size: .84rem; font-weight: 500; color: var(--texto-2); transition: var(--trans); }
 .segmentos button:hover { color: var(--texto); }
@@ -558,11 +603,12 @@ tr.linha-baixo td:first-child { box-shadow: inset 3px 0 0 var(--amarelo); }
 .form-grid .span-2 { grid-column: span 2; }
 .form-grid .span-3 { grid-column: span 3; }
 .input {
-  width: 100%; height: 44px; padding: 0 14px; border-radius: var(--raio-sm); background-color: var(--bg);
+  --campo-fundo: var(--bg);
+  width: 100%; height: 44px; padding: 0 14px; border-radius: var(--raio-sm); background-color: var(--campo-fundo);
   border: 1px solid var(--borda); outline: none; transition: var(--trans); font-size: .92rem;
 }
 textarea.input { height: auto; padding: 10px 14px; resize: vertical; }
-.input::placeholder { color: #6E6687; }
+.input::placeholder { color: var(--campo-placeholder); }
 .input:hover:not(:disabled) { border-color: #4A3570; }
 .input:focus { border-color: var(--roxo); box-shadow: 0 0 0 4px rgba(139, 61, 255, .18); }
 .input:disabled { opacity: .85; cursor: default; background-color: rgba(255, 255, 255, .02); }
@@ -597,3 +643,96 @@ textarea.input { height: auto; padding: 10px 14px; resize: vertical; }
   .modal-botoes { width: 100%; }
   .modal-botoes .btn { flex: 1; }
 }
+
+/* ---------- Operações: vendas, compras, movimentações e caixa ---------- */
+.modal.modal-largo { max-width: 860px; }
+.item-adicionar { display: grid; grid-template-columns: minmax(0, 2fr) 110px 140px auto; gap: 12px; align-items: end; margin-bottom: 14px; }
+.item-adicionar .campo { margin-bottom: 0; }
+.item-adicionar .btn { height: 46px; }
+.itens-operacao { margin-bottom: 4px; }
+.itens-operacao td, .itens-operacao th { padding-top: 10px; padding-bottom: 10px; }
+.itens-vazio { color: var(--texto-2); font-size: .88rem; text-align: center; padding: 18px 0; }
+.total-operacao { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0 6px; padding: 14px 18px; border-radius: var(--raio-sm); background: var(--grad-suave); border: 1px solid var(--borda); }
+.total-operacao span { color: var(--texto-2); font-size: .9rem; }
+.total-operacao strong { font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; }
+.valor-entrada { color: var(--verde); font-weight: 700; white-space: nowrap; }
+.valor-saida { color: var(--vermelho); font-weight: 700; white-space: nowrap; }
+.mini-kpi.positivo .kpi-icone { background: rgba(52, 211, 153, .1); color: var(--verde); }
+.mini-kpi.negativo .kpi-icone { background: rgba(248, 113, 113, .12); color: var(--vermelho); }
+.itens-resumo { display: block; color: var(--texto-2); font-size: .8rem; margin-top: 2px; }
+.tag.origem { color: var(--texto-2); background: rgba(168, 85, 247, .08); }
+@media (max-width: 760px) {
+  .item-adicionar { grid-template-columns: 1fr 1fr; }
+  .item-adicionar .campo:first-child { grid-column: span 2; }
+}
+
+/* ---------- Clientes, fornecedores, comprovantes e relatórios ---------- */
+a.acao { text-decoration: none; }
+.acao.destaque { color: var(--roxo-2); border-color: rgba(168, 85, 247, .45); }
+.filtro-datas { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.filtro-datas label { font-size: .82rem; color: var(--texto-2); display: flex; align-items: center; gap: 8px; }
+.filtro-datas .input { height: 42px; padding: 0 12px; width: auto; }
+.relatorio-cabecalho { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.relatorio-cabecalho h2 { font-size: 1.15rem; font-weight: 800; }
+.relatorio-cabecalho p, .relatorio-cabecalho small { color: var(--texto-2); font-size: .85rem; }
+.tabela-relatorio td.num, .tabela-relatorio th.num { text-align: right; white-space: nowrap; }
+.so-impressao { display: none; }
+
+/* Comprovante demonstrativo: folha clara sobre o fundo escuro do sistema */
+.comprovante-pagina { min-height: 100vh; padding: 28px 16px 48px; display: grid; justify-items: center; gap: 18px; }
+.comprovante-acoes { width: 100%; max-width: 820px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.comprovante { width: 100%; max-width: 820px; background: #fff; color: #1b1530; border-radius: 14px; padding: 34px 38px; box-shadow: var(--sombra-roxa); font-size: .9rem; }
+.comprovante .aviso-fiscal { border: 2px dashed #b45309; background: #fffbeb; color: #92400e; border-radius: 10px; padding: 10px 14px; font-weight: 800; text-align: center; letter-spacing: .02em; margin-bottom: 22px; }
+.comprovante-topo { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-bottom: 3px solid var(--roxo); padding-bottom: 16px; margin-bottom: 18px; }
+.comprovante-topo .marca-nome { color: #1b1530; }
+.comprovante-topo h1 { font-size: 1.25rem; font-weight: 800; }
+.comprovante-topo .numero { text-align: right; }
+.comprovante-topo .numero strong { display: block; font-size: 1.35rem; color: var(--roxo); }
+.comprovante small, .comprovante .rotulo { color: #6b6385; }
+.comprovante .rotulo { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; margin-bottom: 4px; }
+.comprovante-blocos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.comprovante-blocos > div { border: 1px solid #e5e1f0; border-radius: 10px; padding: 12px 14px; }
+.comprovante table { min-width: 0; color: #1b1530; }
+.comprovante th { color: #6b6385; border-bottom: 2px solid #e5e1f0; padding: 8px 10px; }
+.comprovante td { border-bottom: 1px solid #eeeaf6; padding: 9px 10px; }
+.comprovante td.num, .comprovante th.num { text-align: right; white-space: nowrap; }
+.comprovante-total { display: flex; justify-content: flex-end; gap: 16px; align-items: baseline; margin: 16px 0 6px; font-size: 1rem; }
+.comprovante-total strong { font-size: 1.5rem; color: var(--roxo); }
+.comprovante-rodape { margin-top: 22px; padding-top: 12px; border-top: 1px solid #e5e1f0; font-size: .78rem; color: #6b6385; text-align: center; }
+@media (max-width: 640px) {
+  .comprovante { padding: 22px 18px; }
+  .comprovante-blocos { grid-template-columns: 1fr; }
+}
+
+/* Impressão / "Salvar como PDF" do navegador */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff !important; color: #000 !important; }
+  .sidebar, .topbar, .overlay, .acoes, .filtros, .toast-area, .bg-glow, .bg-grid, .nao-imprimir, .comprovante-acoes, .menu-badge { display: none !important; }
+  .app { display: block; }
+  .pagina { padding: 0; gap: 12px; }
+  .anim { opacity: 1 !important; animation: none !important; }
+  .card, .mini-kpi { background: #fff !important; border: 1px solid #bbb !important; box-shadow: none !important; color: #000 !important; break-inside: avoid; }
+  .mini-kpi small, th, td, td.muted, .muted { color: #000 !important; }
+  th, td { border-color: #ccc !important; padding: 6px 8px !important; }
+  table { min-width: 0 !important; font-size: 10pt; }
+  .tabela-wrap { overflow: visible; margin: 0; }
+  .kpi-icone { display: none !important; }
+  .so-impressao { display: block !important; }
+  .comprovante-pagina { padding: 0; min-height: 0; }
+  .comprovante { box-shadow: none; border-radius: 0; padding: 0; max-width: none; }
+}
+
+/* ---------- Solicitar cadastro / usuários / configurações ---------- */
+.alerta-ok {
+  display: none; align-items: flex-start; gap: 10px; padding: 12px 14px; margin-bottom: 20px; border-radius: var(--raio-sm);
+  background: rgba(52, 211, 153, .08); border: 1px solid rgba(52, 211, 153, .35); color: #A7F3D0; font-size: .88rem;
+}
+.alerta-ok.visivel { display: flex; }
+.alerta-ok svg { color: var(--verde); margin-top: 1px; }
+.cadastro-rodape { margin-top: 18px; text-align: center; color: var(--texto-2); font-size: .9rem; }
+.selo { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.selo.ativo { background: rgba(52, 211, 153, .12); color: #6EE7B7; }
+.selo.inativo { background: rgba(248, 113, 113, .12); color: #FCA5A5; }
+.selo.gerente { background: rgba(168, 85, 247, .15); color: #D8B4FE; }
+.selo.funcionario { background: rgba(148, 163, 184, .12); color: #CBD5E1; }

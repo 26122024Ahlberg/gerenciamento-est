@@ -1,7 +1,7 @@
 /**
- * Contas de demonstração.
- * TEMPORÁRIO: será substituído pela tabela de usuários do banco de dados.
- * Em produção, senhas NUNCA ficam no front-end (hash + verificação no servidor).
+ * Atalhos de preenchimento da tela de login (apresentação).
+ * NÃO são usados para autenticar: o login é validado no servidor, contra a tabela `usuarios`
+ * (senhas com hash). Estas são as duas contas iniciais criadas pelo backend.
  */
 window.CONTAS_DEMO = [
   {

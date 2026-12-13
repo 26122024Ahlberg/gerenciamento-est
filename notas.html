@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Comprovantes</title>
+  <!-- Bloqueia a página antes de renderizar se não houver sessão -->
+  <script>
+    (function () {
+      try {
+        var s = sessionStorage.getItem('vertice.sessao') || localStorage.getItem('vertice.sessao');
+        if (!s) location.replace('index.html');
+      } catch (e) { location.replace('index.html'); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="conteudo">
+      <header class="topbar"></header>
+
+      <main class="pagina">
+        <section class="pagina-topo anim">
+          <div>
+            <h1 id="titulo">Comprovantes</h1>
+            <p id="subtitulo">Comprovantes de vendas e compras para impressão ou PDF.</p>
+          </div>
+          <div class="acoes" id="acoes-topo"></div>
+        </section>
+
+        <div class="banner-alerta anim d1">
+          <i data-icon="alert" data-size="20"></i>
+          <div><strong>Documento demonstrativo - sem validade fiscal.</strong>
+          <span>Este módulo não emite NF-e/NFC-e e não se comunica com a SEFAZ. Os comprovantes servem apenas para fins acadêmicos.</span></div>
+        </div>
+
+        <section class="mini-kpis anim d1" id="mini-kpis"></section>
+
+        <section class="card anim d2">
+          <div class="filtros">
+            <div class="busca filtro-busca">
+              <i data-icon="search" data-size="18"></i>
+              <input type="search" id="filtro-busca" placeholder="Pesquisar por número, operação, cliente ou fornecedor..." aria-label="Pesquisar">
+            </div>
+            <div class="segmentos" id="filtro-tipo" role="group" aria-label="Filtrar por tipo">
+              <button type="button" data-valor="" class="ativo">Todos</button>
+              <button type="button" data-valor="venda">Vendas</button>
+              <button type="button" data-valor="compra">Compras</button>
+            </div>
+          </div>
+          <p class="contagem" id="contagem" aria-live="polite"></p>
+
+          <div class="tabela-wrap">
+            <table id="tabela-historico">
+              <thead><tr><th>Nº</th><th>Tipo</th><th>Operação</th><th>Cliente / Fornecedor</th><th>Data da operação</th><th>Emitido em</th><th>Total</th><th class="col-acoes">Ações</th></tr></thead>
+              <tbody id="tabela"></tbody>
+            </table>
+          </div>
+          <div class="vazio" id="vazio" hidden>
+            <i data-icon="file-text" data-size="36"></i>
+            <h3>Nenhum comprovante emitido</h3>
+            <p>Use "Gerar comprovante" para emitir a partir de uma venda ou compra.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-gerar" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gerar-titulo">
+      <div class="modal-cabecalho">
+        <div>
+          <h2 id="gerar-titulo">Gerar comprovante</h2>
+          <p>Selecione a venda ou compra. Documento demonstrativo - sem validade fiscal.</p>
+        </div>
+        <button type="button" class="btn-icone" data-fechar aria-label="Fechar"><i data-icon="x" data-size="18"></i></button>
+      </div>
+      <form id="form-gerar" novalidate>
+        <div class="alerta-erro" role="alert"><i data-icon="alert-circle" data-size="18"></i><span></span></div>
+        <div class="campo"><label for="f-operacao">Operação sem comprovante *</label><select class="input select" id="f-operacao" name="operacao"></select><small class="erro-msg"></small></div>
+        <div class="modal-rodape">
+          <small class="muted" id="gerar-info"></small>
+          <div class="modal-botoes">
+            <button type="button" class="btn btn-contorno" data-fechar>Cancelar</button>
+            <button type="submit" class="btn btn-primario" id="btn-gerar"><i data-icon="file-text" data-size="18"></i> Gerar e abrir</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/contas-demo.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/data/menus.js"></script>
+  <script src="js/services/produto-service.js"></script>
+  <script src="js/services/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/notas.js"></script>
+</body>
+</html>

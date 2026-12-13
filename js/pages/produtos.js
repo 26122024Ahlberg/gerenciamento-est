@@ -25,15 +25,20 @@
     $('titulo').textContent = 'Consultar Produtos';
     $('subtitulo').textContent = 'Consulta dos produtos e níveis de estoque.';
     $('acoes-topo').innerHTML = `<span class="selo-consulta">${Icons.svg('lock', 14)} Somente consulta</span>`;
+    // Preço de custo e margem são exclusivos do gerente (a API nem envia o custo ao funcionário).
+    $('f-precoCusto').closest('.campo').hidden = true;
+    $('f-margem').closest('.campo').hidden = true;
   } else {
     $('acoes-topo').innerHTML = `
       <button type="button" class="btn btn-contorno" id="btn-restaurar" title="Volta aos produtos de exemplo">${Icons.svg('rotate', 18)} Restaurar demo</button>
       <button type="button" class="btn btn-primario" id="btn-novo">${Icons.svg('plus', 18)} Novo produto</button>`;
     $('btn-novo').addEventListener('click', () => abrirModal('novo'));
-    $('btn-restaurar').addEventListener('click', () => {
-      if (!confirm('Restaurar os produtos de exemplo? As alterações feitas serão perdidas.')) return;
-      const r = S.restaurarDemo();
-      r.ok ? toast('Produtos de demonstração restaurados.', 'rotate', 'sucesso') : toast(r.mensagem, 'lock', 'erro');
+    $('btn-restaurar').addEventListener('click', async () => {
+      if (!confirm('Restaurar os produtos de exemplo?\n\nOs produtos de exemplo voltam às quantidades originais e os demais produtos são removidos. Só é permitido enquanto não houver vendas nem compras registradas.')) return;
+      const r = await S.restaurarDemo();
+      if (!r.ok) return toast(r.mensagem, 'lock', 'erro');
+      toast('Produtos de demonstração restaurados.', 'rotate', 'sucesso');
+      if (r.mantidos) setTimeout(() => toast(`${r.mantidos} produto(s) com vendas ou compras foram mantidos.`, 'info'), 350);
     });
   }
 
@@ -69,8 +74,9 @@
     return `<span class="tag ${s}">${Icons.svg(STATUS_INFO[s].icone, 13)} ${STATUS_INFO[s].rotulo}</span>`;
   }
 
-  function renderResumo() {
-    const r = S.resumo();
+  async function renderResumo() {
+    const r = await S.resumo();
+    totalProdutos = r.skus;
     const alertas = r.baixo + r.zerado;
     const cards = [
       { rotulo: 'Produtos cadastrados', valor: numero(r.skus), icone: 'package' },
@@ -99,10 +105,22 @@
     } else banner.hidden = true;
   }
 
-  function renderTabela() {
-    const lista = S.listar(filtros);
-    const total = S.resumo().skus;
-    $('contagem').textContent = `Exibindo ${lista.length} de ${total} produto(s)`;
+  // Lista e pesquisa no banco. Respostas antigas (digitação rápida) são descartadas.
+  let ultimaLista = [];
+  let totalProdutos = 0;
+  let consultaAtual = 0;
+  async function renderTabela() {
+    const n = ++consultaAtual;
+    let lista;
+    try {
+      lista = await S.listar(filtros);
+    } catch (erro) {
+      if (n === consultaAtual) toast(erro.message, 'alert-circle', 'erro');
+      return;
+    }
+    if (n !== consultaAtual) return;
+    ultimaLista = lista;
+    $('contagem').textContent = `Exibindo ${lista.length} de ${totalProdutos} produto(s)`;
     $('vazio').hidden = lista.length > 0;
     document.querySelector('.tabela-produtos').hidden = lista.length === 0;
 
@@ -131,15 +149,19 @@
       .join('');
   }
 
-  function renderTudo() {
-    renderResumo();
-    renderTabela();
+  async function renderTudo() {
+    try {
+      await renderResumo();
+    } catch (erro) {
+      toast(erro.message, 'alert-circle', 'erro');
+    }
+    await renderTabela();
   }
 
   $('tabela').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-acao]');
     if (!b) return;
-    const p = S.obter(b.dataset.id);
+    const p = ultimaLista.find((x) => x.id === Number(b.dataset.id));
     if (!p) return toast('Produto não encontrado.', 'alert-circle', 'erro');
     if (b.dataset.acao === 'ver') abrirModal('ver', p);
     if (b.dataset.acao === 'editar') abrirModal('editar', p);
@@ -241,12 +263,17 @@
     if (primeiro) primeiro.focus();
   }
 
-  form.addEventListener('submit', (e) => {
+  let salvando = false;
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (modo === 'ver') return;
+    if (modo === 'ver' || salvando) return;
     limparErrosForm();
     const dados = Object.fromEntries(campos.map((c) => [c, el(c).value]));
-    const r = modo === 'editar' ? S.atualizar(idEditando, dados) : S.criar(dados);
+    salvando = true;
+    $('btn-salvar').disabled = true;
+    const r = await (modo === 'editar' ? S.atualizar(idEditando, dados) : S.criar(dados));
+    salvando = false;
+    $('btn-salvar').disabled = false;
     if (!r.ok) return mostrarErros(r);
 
     fecharModais();
@@ -265,10 +292,13 @@
     document.body.classList.add('sem-rolagem');
     setTimeout(() => $('modal-excluir').querySelector('[data-fechar]').focus(), 50);
   }
-  $('btn-confirmar-excluir').addEventListener('click', () => {
-    const r = S.excluir(idExcluir);
+  $('btn-confirmar-excluir').addEventListener('click', async () => {
+    const botao = $('btn-confirmar-excluir');
+    botao.disabled = true;
+    const r = await S.excluir(idExcluir);
+    botao.disabled = false;
     fecharModais();
-    r.ok ? toast(`Produto "${r.produto.nome}" excluído.`, 'trash', 'sucesso') : toast(r.mensagem, 'lock', 'erro');
+    r.ok ? toast(`Produto "${r.produto.nome}" excluído.`, 'trash', 'sucesso') : toast(r.mensagem, r.http === 409 ? 'alert' : 'alert-circle', 'erro');
   });
 
   // ---------- Inicialização ----------

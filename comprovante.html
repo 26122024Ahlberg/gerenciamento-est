@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Comprovante demonstrativo</title>
+  <!-- Bloqueia a página antes de renderizar se não houver sessão -->
+  <script>
+    (function () {
+      try {
+        var s = sessionStorage.getItem('vertice.sessao') || localStorage.getItem('vertice.sessao');
+        if (!s) location.replace('index.html');
+      } catch (e) { location.replace('index.html'); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="comprovante-pagina">
+    <div class="comprovante-acoes">
+      <a class="btn btn-contorno" id="btn-voltar" href="notas.html"><i data-icon="arrow-left" data-size="18"></i> Voltar</a>
+      <button type="button" class="btn btn-primario" id="btn-imprimir" disabled><i data-icon="printer" data-size="18"></i> Imprimir / Salvar PDF</button>
+    </div>
+    <article class="comprovante" id="comprovante" aria-live="polite">
+      <p>Carregando comprovante...</p>
+    </article>
+  </main>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/contas-demo.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/data/menus.js"></script>
+  <script src="js/services/produto-service.js"></script>
+  <script src="js/services/api.js"></script>
+  <script src="js/pages/comprovante.js"></script>
+</body>
+</html>

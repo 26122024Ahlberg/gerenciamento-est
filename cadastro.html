@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Solicitar cadastro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="login-page">
+    <aside class="login-lateral">
+      <div class="marca">
+        <div class="marca-logo"><i data-icon="logo" data-size="22"></i></div>
+        <div>
+          <div class="marca-nome">Vértice<span>ERP</span></div>
+          <div class="marca-sub">Gestão empresarial</div>
+        </div>
+      </div>
+
+      <div class="anim d1">
+        <h2>Controle total do seu <span>negócio</span> em um só lugar.</h2>
+        <p>Estoque, vendas, compras, notas fiscais e fluxo de caixa integrados.</p>
+        <div class="recursos">
+          <div class="recurso">
+            <div class="recurso-icone"><i data-icon="package"></i></div>
+            <div><strong>Estoque em tempo real</strong><small>Alertas de estoque mínimo e movimentações</small></div>
+          </div>
+          <div class="recurso">
+            <div class="recurso-icone"><i data-icon="chart"></i></div>
+            <div><strong>Indicadores e relatórios</strong><small>Decisões baseadas em dados</small></div>
+          </div>
+          <div class="recurso">
+            <div class="recurso-icone"><i data-icon="shield-check"></i></div>
+            <div><strong>Acesso por perfil</strong><small>Permissões separadas para cada função</small></div>
+          </div>
+        </div>
+      </div>
+
+      <small style="color: var(--texto-2)">© 2026 Vértice ERP</small>
+    </aside>
+
+    <main class="login-principal">
+      <div class="login-caixa anim">
+        <a href="index.html" class="btn btn-fantasma"><i data-icon="arrow-left" data-size="18"></i> Voltar à seleção de perfil</a>
+
+        <div class="perfil-badge"><span class="ic"><i data-icon="user-plus" data-size="14"></i></span><span>Funcionário · Novo cadastro</span></div>
+        <h1>Solicitar cadastro</h1>
+        <p>Preencha seus dados. O acesso é liberado depois que o gerente aprovar a solicitação.</p>
+
+        <div class="alerta-erro" id="alerta" role="alert">
+          <i data-icon="alert-circle" data-size="18"></i><span id="alerta-texto"></span>
+        </div>
+        <div class="alerta-ok" id="sucesso" role="status">
+          <i data-icon="check" data-size="18"></i><span id="sucesso-texto"></span>
+        </div>
+
+        <form id="form-cadastro" novalidate>
+          <div class="campo">
+            <label for="nome">Nome completo</label>
+            <div class="input-wrap">
+              <i data-icon="user" data-size="18"></i>
+              <input type="text" id="nome" name="nome" placeholder="Ex.: Maria Souza" autocomplete="name" maxlength="80" autofocus>
+            </div>
+            <div class="erro-campo"><i data-icon="alert-circle" data-size="14"></i><span></span></div>
+          </div>
+          <div class="campo">
+            <label for="usuario">Usuário</label>
+            <div class="input-wrap">
+              <i data-icon="user-cog" data-size="18"></i>
+              <input type="text" id="usuario" name="usuario" placeholder="Ex.: maria.souza (letras minúsculas)" autocomplete="username" maxlength="30" autocapitalize="none">
+            </div>
+            <div class="erro-campo"><i data-icon="alert-circle" data-size="14"></i><span></span></div>
+          </div>
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <div class="input-wrap">
+              <i data-icon="mail" data-size="18"></i>
+              <input type="email" id="email" name="email" placeholder="seu@email.com" autocomplete="email" maxlength="120">
+            </div>
+            <div class="erro-campo"><i data-icon="alert-circle" data-size="14"></i><span></span></div>
+          </div>
+          <div class="campo">
+            <label for="senha">Senha</label>
+            <div class="input-wrap">
+              <i data-icon="lock" data-size="18"></i>
+              <input type="password" id="senha" name="senha" placeholder="Mínimo de 6 caracteres" autocomplete="new-password">
+            </div>
+            <div class="erro-campo"><i data-icon="alert-circle" data-size="14"></i><span></span></div>
+          </div>
+          <div class="campo">
+            <label for="confirmacao">Confirmar senha</label>
+            <div class="input-wrap">
+              <i data-icon="lock" data-size="18"></i>
+              <input type="password" id="confirmacao" name="confirmacao" placeholder="Repita a senha" autocomplete="new-password">
+            </div>
+            <div class="erro-campo"><i data-icon="alert-circle" data-size="14"></i><span></span></div>
+          </div>
+          <button type="submit" class="btn btn-primario btn-bloco" id="btn-enviar">
+            <span>Enviar solicitação</span> <i data-icon="user-plus" data-size="18"></i>
+          </button>
+        </form>
+        <p class="cadastro-rodape">Já tem acesso? <a class="link" href="login.html?perfil=usuario">Entrar como funcionário</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/pages/cadastro.js"></script>
+</body>
+</html>

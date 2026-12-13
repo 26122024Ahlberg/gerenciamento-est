@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Relatórios</title>
+  <!-- Bloqueia a página antes de renderizar se não houver sessão -->
+  <script>
+    (function () {
+      try {
+        var s = sessionStorage.getItem('vertice.sessao') || localStorage.getItem('vertice.sessao');
+        if (!s) location.replace('index.html');
+      } catch (e) { location.replace('index.html'); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="conteudo">
+      <header class="topbar"></header>
+
+      <main class="pagina">
+        <section class="pagina-topo anim">
+          <div>
+            <h1 id="titulo">Relatórios</h1>
+            <p id="subtitulo">Relatórios gerados com os dados do banco. Exporte em CSV ou imprima / salve em PDF.</p>
+          </div>
+          <div class="acoes" id="acoes-topo"></div>
+        </section>
+
+        <section class="card anim d1 nao-imprimir">
+          <div class="filtros">
+            <div class="segmentos" id="filtro-relatorio" role="group" aria-label="Escolha o relatório">
+              <button type="button" data-valor="produtos" class="ativo">Produtos</button>
+              <button type="button" data-valor="estoque-baixo">Estoque baixo</button>
+              <button type="button" data-valor="vendas">Vendas</button>
+              <button type="button" data-valor="compras">Compras</button>
+              <button type="button" data-valor="movimentacoes">Movimentações</button>
+              <button type="button" data-valor="financeiro">Financeiro</button>
+            </div>
+            <div class="filtro-datas" id="filtro-datas" hidden>
+              <label>De <input class="input" type="date" id="f-inicio"></label>
+              <label>até <input class="input" type="date" id="f-fim"></label>
+              <button type="button" class="btn btn-fantasma" id="btn-limpar-datas">Todo o período</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="mini-kpis anim d2" id="mini-kpis"></section>
+
+        <section class="card anim d2">
+          <div class="relatorio-cabecalho">
+            <div>
+              <p class="so-impressao"><strong>Vértice ERP</strong> — relatório gerado pelo sistema</p>
+              <h2 id="rel-titulo">Relatório</h2>
+              <p id="rel-descricao"></p>
+            </div>
+            <small id="rel-gerado"></small>
+          </div>
+          <div class="tabela-wrap">
+            <table class="tabela-relatorio" id="tabela-historico">
+              <thead id="rel-cabecalho"></thead>
+              <tbody id="tabela"></tbody>
+            </table>
+          </div>
+          <div class="vazio" id="vazio" hidden>
+            <i data-icon="chart" data-size="36"></i>
+            <h3>Nenhum registro</h3>
+            <p>Não há dados para este relatório no período selecionado.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/contas-demo.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/data/menus.js"></script>
+  <script src="js/services/produto-service.js"></script>
+  <script src="js/services/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/relatorios.js"></script>
+</body>
+</html>

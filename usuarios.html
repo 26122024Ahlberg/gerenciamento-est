@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Usuários e Permissões</title>
+  <!-- Bloqueia a página antes de renderizar se não houver sessão -->
+  <script>
+    (function () {
+      try {
+        var s = sessionStorage.getItem('vertice.sessao') || localStorage.getItem('vertice.sessao');
+        if (!s) location.replace('index.html');
+      } catch (e) { location.replace('index.html'); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="conteudo">
+      <header class="topbar"></header>
+
+      <main class="pagina">
+        <section class="pagina-topo anim">
+          <div>
+            <h1>Usuários e Permissões</h1>
+            <p>Contas de acesso, perfis e aprovação de novos cadastros.</p>
+          </div>
+          <div class="acoes" id="acoes-topo"></div>
+        </section>
+
+        <section class="mini-kpis anim d1" id="mini-kpis"></section>
+
+        <section class="card anim d2">
+          <div class="filtros">
+            <div class="busca filtro-busca">
+              <i data-icon="search" data-size="18"></i>
+              <input type="search" id="filtro-busca" placeholder="Pesquisar por nome, usuário ou e-mail..." aria-label="Pesquisar">
+            </div>
+          </div>
+          <p class="contagem" id="contagem" aria-live="polite"></p>
+
+          <div class="tabela-wrap">
+            <table id="tabela-historico">
+              <thead><tr><th>Nome</th><th>Usuário</th><th>E-mail</th><th>Cargo</th><th>Situação</th><th>Cadastro</th><th class="col-acoes">Ações</th></tr></thead>
+              <tbody id="tabela"></tbody>
+            </table>
+          </div>
+          <div class="vazio" id="vazio" hidden>
+            <i data-icon="user-cog" data-size="36"></i>
+            <h3>Nenhum usuário encontrado</h3>
+            <p>Ajuste a pesquisa ou cadastre um usuário.</p>
+          </div>
+        </section>
+
+        <section class="card anim d3">
+          <h2 style="margin-bottom:12px">Permissões por cargo</h2>
+          <div class="tabela-wrap">
+            <table>
+              <thead><tr><th>Módulo</th><th>Gerente</th><th>Funcionário</th></tr></thead>
+              <tbody>
+                <tr><td>Dashboard, movimentações, fluxo de caixa</td><td>Acesso total</td><td>Consulta</td></tr>
+                <tr><td>Produtos</td><td>Cadastrar, editar, excluir</td><td>Consulta</td></tr>
+                <tr><td>Vendas e comprovantes de venda</td><td>Acesso total</td><td>Registrar e emitir</td></tr>
+                <tr><td>Clientes</td><td>Cadastrar, editar, excluir</td><td>Consulta</td></tr>
+                <tr><td>Compras, fornecedores, relatórios, lançamentos manuais</td><td>Acesso total</td><td>Sem acesso</td></tr>
+                <tr><td>Usuários e configurações</td><td>Acesso total</td><td>Sem acesso</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted" style="margin-top:10px">As permissões são verificadas no servidor em cada requisição à API.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-cadastro" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="modal-cabecalho">
+        <div>
+          <h2 id="modal-titulo">Novo usuário</h2>
+          <p id="modal-sub">Preencha os dados de acesso.</p>
+        </div>
+        <button type="button" class="btn-icone" data-fechar aria-label="Fechar"><i data-icon="x" data-size="18"></i></button>
+      </div>
+      <form id="form-cadastro" novalidate>
+        <div class="alerta-erro" role="alert"><i data-icon="alert-circle" data-size="18"></i><span></span></div>
+        <div class="form-grid">
+          <div class="campo span-2"><label for="f-nome">Nome *</label><input class="input" id="f-nome" name="nome" maxlength="80" placeholder="Ex.: Maria Souza"><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-usuario">Usuário *</label><input class="input" id="f-usuario" name="usuario" maxlength="30" autocapitalize="none" placeholder="maria.souza"><small class="erro-msg"></small></div>
+          <div class="campo span-2"><label for="f-email">E-mail *</label><input class="input" id="f-email" name="email" type="email" maxlength="120" placeholder="maria@empresa.com"><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-perfil">Cargo (permissões) *</label><select class="input select" id="f-perfil" name="perfil"><option value="usuario">Funcionário</option><option value="gerente">Gerente</option></select><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-cargo">Função (descrição)</label><input class="input" id="f-cargo" name="cargo" maxlength="60" placeholder="Opcional. Ex.: Operador de Estoque" title="Só descreve a função; as permissões vêm do campo Cargo."><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-senha" id="rotulo-senha">Senha *</label><input class="input" id="f-senha" name="senha" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres"><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-confirmacao">Confirmar senha</label><input class="input" id="f-confirmacao" name="confirmacao" type="password" autocomplete="new-password" placeholder="Repita a senha"><small class="erro-msg"></small></div>
+        </div>
+        <div class="modal-rodape">
+          <small class="muted" id="modal-info">* Campos obrigatórios</small>
+          <div class="modal-botoes">
+            <button type="button" class="btn btn-contorno" data-fechar>Cancelar</button>
+            <button type="submit" class="btn btn-primario" id="btn-salvar"><i data-icon="check" data-size="18"></i> Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/contas-demo.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/data/menus.js"></script>
+  <script src="js/services/produto-service.js"></script>
+  <script src="js/services/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/usuarios.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice ERP — Vendas</title>
+  <!-- Bloqueia a página antes de renderizar se não houver sessão -->
+  <script>
+    (function () {
+      try {
+        var s = sessionStorage.getItem('vertice.sessao') || localStorage.getItem('vertice.sessao');
+        if (!s) location.replace('index.html');
+      } catch (e) { location.replace('index.html'); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="conteudo">
+      <header class="topbar"></header>
+
+      <main class="pagina">
+        <section class="pagina-topo anim">
+          <div>
+            <h1 id="titulo">Vendas</h1>
+            <p id="subtitulo">Registro de vendas com baixa automática no estoque.</p>
+          </div>
+          <div class="acoes" id="acoes-topo"></div>
+        </section>
+
+        <section class="mini-kpis anim d1" id="mini-kpis"></section>
+
+        <section class="card anim d2">
+          <div class="filtros">
+            <div class="busca filtro-busca">
+              <i data-icon="search" data-size="18"></i>
+              <input type="search" id="filtro-busca" placeholder="Pesquisar por nº da venda, cliente, vendedor ou produto..." aria-label="Pesquisar">
+            </div>
+          </div>
+          <p class="contagem" id="contagem" aria-live="polite"></p>
+
+          <div class="tabela-wrap">
+            <table id="tabela-historico">
+              <thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Itens</th><th>Pagamento</th><th>Vendedor</th><th>Total</th><th class="col-acoes">Comprovante</th></tr></thead>
+              <tbody id="tabela"></tbody>
+            </table>
+          </div>
+          <div class="vazio" id="vazio" hidden>
+            <i data-icon="cart" data-size="36"></i>
+            <h3>Nenhuma venda encontrada</h3>
+            <p>Registre uma venda em "Nova venda".</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-venda" hidden>
+    <div class="modal modal-largo" role="dialog" aria-modal="true" aria-labelledby="modal-venda-titulo">
+      <div class="modal-cabecalho">
+        <div>
+          <h2 id="modal-venda-titulo">Nova venda</h2>
+          <p>Selecione os produtos. O preço vem do cadastro do produto.</p>
+        </div>
+        <button type="button" class="btn-icone" data-fechar aria-label="Fechar"><i data-icon="x" data-size="18"></i></button>
+      </div>
+
+      <form id="form-operacao" novalidate>
+        <div class="alerta-erro" role="alert"><i data-icon="alert-circle" data-size="18"></i><span></span></div>
+        <div class="form-grid">
+          <div class="campo span-2"><label for="f-cliente">Cliente</label><select class="input select" id="f-cliente" name="clienteId"></select><small class="erro-msg"></small></div>
+          <div class="campo"><label for="f-pagamento">Forma de pagamento *</label><select class="input select" id="f-pagamento" name="formaPagamento"></select><small class="erro-msg"></small></div>
+        </div>
+
+        <div class="item-adicionar">
+          <div class="campo"><label for="f-produto">Produto *</label><select class="input select" id="f-produto"></select></div>
+          <div class="campo"><label for="f-qtd">Quantidade *</label><input class="input" id="f-qtd" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
+          <div class="campo"><label>Preço unitário</label><div class="input input-info" id="f-preco">—</div></div>
+          <button type="button" class="btn btn-contorno" id="btn-adicionar-item"><i data-icon="plus" data-size="18"></i> Adicionar</button>
+        </div>
+
+        <div class="tabela-wrap itens-operacao">
+          <table>
+            <thead><tr><th>Produto</th><th>Qtd.</th><th>Preço unit.</th><th>Subtotal</th><th class="col-acoes"></th></tr></thead>
+            <tbody id="itens"></tbody>
+          </table>
+          <p class="itens-vazio" id="itens-vazio">Nenhum produto adicionado.</p>
+        </div>
+
+        <div class="total-operacao"><span>Valor total</span><strong id="total-operacao">R$ 0,00</strong></div>
+
+        <div class="campo"><label for="f-observacao">Observação</label><input class="input" id="f-observacao" name="observacao" maxlength="200" placeholder="Opcional"></div>
+
+        <div class="modal-rodape">
+          <small class="muted">* Campos obrigatórios</small>
+          <div class="modal-botoes">
+            <button type="button" class="btn btn-contorno" data-fechar>Cancelar</button>
+            <button type="submit" class="btn btn-primario" id="btn-salvar"><i data-icon="check" data-size="18"></i> Registrar venda</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data/contas-demo.js"></script>
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/data/menus.js"></script>
+  <script src="js/services/produto-service.js"></script>
+  <script src="js/services/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/vendas.js"></script>
+</body>
+</html>
